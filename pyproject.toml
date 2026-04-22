@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "通用自主开发系统的通用内核与模板骨架"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
 authors = [
   { name = "17627948626-create" }
 ]
@@ -27,3 +27,9 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["autoiter*"]

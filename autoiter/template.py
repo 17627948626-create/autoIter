@@ -7,6 +7,9 @@ from .io import ensure_dir
 
 
 def template_root() -> Path:
+    packaged = Path(__file__).resolve().parent / "data" / "template"
+    if packaged.exists():
+        return packaged
     return Path(__file__).resolve().parent.parent / "template"
 
 

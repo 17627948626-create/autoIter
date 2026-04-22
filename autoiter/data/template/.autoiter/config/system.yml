@@ -1,0 +1,25 @@
+project:
+  default_branch: main
+execution:
+  auto_finalize: true
+  require_worktree: true
+  default_executor: mock-local
+task_types:
+  - code
+  - spec
+  - docs
+  - asset
+  - governance
+  - maintenance
+status_flow:
+  - queued
+  - claimed
+  - running
+  - reviewing
+  - review_conflict
+  - fixing
+  - ready_to_finalize
+  - done
+  - blocked
+  - archived
+  - audit
