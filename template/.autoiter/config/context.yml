@@ -1,0 +1,5 @@
+project:
+  name: your-project
+  summary_path: PROJECT.md
+  architecture_path: docs/ARCHITECTURE.md
+  rules_path: docs/RULES.md

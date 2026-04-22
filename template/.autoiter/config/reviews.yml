@@ -1,0 +1,24 @@
+required_reviews:
+  code:
+    - scope
+    - technical
+    - product
+  spec:
+    - scope
+    - technical
+    - product
+  docs:
+    - scope
+    - technical
+    - product
+  asset:
+    - scope
+    - technical
+    - product
+    - asset
+  governance:
+    - scope
+    - technical
+  maintenance:
+    - scope
+    - technical

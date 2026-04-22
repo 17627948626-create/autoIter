@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>autoIter｜通用自主开发系统可视化说明</title>
+  <meta name="description" content="用纯静态页面讲清 autoIter 的角色分工、任务闭环、模板结构与参考执行器策略。" />
+  <style>
+    :root {
+      --bg: #f5f1e8;
+      --bg-soft: #fffaf0;
+      --panel: rgba(255,255,255,0.78);
+      --line: rgba(20, 53, 87, 0.14);
+      --text: #16253a;
+      --muted: #4d6074;
+      --blue: #2d6cdf;
+      --green: #198754;
+      --orange: #d97a18;
+      --red: #c2413b;
+      --shadow: 0 22px 55px rgba(21, 42, 68, 0.10);
+      --radius: 22px;
+      --serif: "Iowan Old Style", "Noto Serif SC", "Songti SC", "STSong", serif;
+      --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(45,108,223,0.16), transparent 22%),
+        radial-gradient(circle at 88% 4%, rgba(217,122,24,0.15), transparent 26%),
+        linear-gradient(180deg, #fbf6ea, #f3efe7 38%, #eef2f3);
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    .shell {
+      width: min(1400px, calc(100% - 28px));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      padding: 24px 0 72px;
+    }
+    .sidebar {
+      position: sticky;
+      top: 16px;
+      align-self: start;
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      font-family: var(--serif);
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      margin: 0 0 8px;
+    }
+    .sidebar p { margin: 0 0 16px; color: var(--muted); font-size: .95rem; }
+    .nav a {
+      display: block;
+      padding: 9px 10px;
+      border-radius: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .nav a:hover { background: rgba(45,108,223,0.08); color: var(--text); }
+    .main { display: grid; gap: 24px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 22px;
+      align-items: end;
+    }
+    .eyebrow {
+      color: var(--blue);
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.15;
+      letter-spacing: -0.045em;
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 5vw, 4.9rem);
+    }
+    h2 {
+      font-family: var(--serif);
+      font-size: clamp(1.7rem, 3vw, 2.7rem);
+      margin-bottom: 10px;
+    }
+    p { margin: 0; color: var(--muted); }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.82);
+      font-weight: 700;
+    }
+    .btn.primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: transparent;
+    }
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+    .stat {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.78);
+      border: 1px solid var(--line);
+    }
+    .stat strong {
+      display: block;
+      color: var(--text);
+      font-size: 1.55rem;
+      font-family: var(--serif);
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .card, .step, .state, .role {
+      padding: 18px;
+      background: rgba(255,255,255,0.76);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    .label {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      background: rgba(45,108,223,0.10);
+      color: var(--blue);
+    }
+    .flow {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: center;
+    }
+    .arrow {
+      text-align: center;
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    .states {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .state code, .tree code {
+      font-family: var(--mono);
+      font-size: .94rem;
+      color: var(--text);
+    }
+    .tree {
+      background: #152235;
+      color: #eff6ff;
+      border-radius: 18px;
+      padding: 18px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: .92rem;
+      line-height: 1.7;
+      white-space: pre;
+    }
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .role h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    @media (max-width: 1080px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .hero, .grid, .roles, .flow, .states { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">autoIter</div>
+      <p>用文件真源、隔离执行和证据放行，把通用软件仓库组织成可持续自治开发系统。</p>
+      <nav class="nav">
+        <a href="#overview">总览</a>
+        <a href="#roles">角色</a>
+        <a href="#flow">闭环</a>
+        <a href="#states">状态机</a>
+        <a href="#template">模板骨架</a>
+        <a href="#executor">执行器</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <section class="panel hero" id="overview">
+        <div>
+          <div class="eyebrow">Generic Autonomous Engineering</div>
+          <h1>不是“谁来写代码”，而是“谁来负责把任务闭环跑完”。</h1>
+          <p style="margin-top:14px;">
+            autoIter 关注的是任务真源、调度、独立评审、证据沉淀和自动收口。
+            执行器只是插件，控制面才是主角。
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="https://github.com/17627948626-create/autoIter">查看仓库</a>
+            <a class="btn" href="https://github.com/17627948626-create/autoIter/blob/main/README.md">阅读 README</a>
+            <a class="btn" href="#template">看模板骨架</a>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="stat"><strong>模板优先</strong><span>新仓库和已有仓库都能接入，但叙事中心是模板与方法论。</span></div>
+          <div class="stat"><strong>强制 worktree</strong><span>每个任务默认独立执行，不直接改主工作区。</span></div>
+          <div class="stat"><strong>自动 finalize</strong><span>只要证据和评审满足规则，收口就由系统自动完成。</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>这套系统到底解决什么问题</h2>
+        <div class="grid" style="margin-top:16px;">
+          <div class="card"><span class="label">Task Source</span><h3>任务有真源</h3><p>任务不再停留在聊天上下文，而是进入 `.autoiter/tasks/`，带着计划、验证和评审一起推进。</p></div>
+          <div class="card"><span class="label">Evidence</span><h3>放行看证据</h3><p>是否通过不由执行器自证，而由 `verify.json`、`reviews/*.json` 和 gate 文件共同决定。</p></div>
+          <div class="card"><span class="label">Isolation</span><h3>执行有边界</h3><p>独立 `worktree` 让执行上下文、回滚和排查都更清楚。</p></div>
+        </div>
+      </section>
+
+      <section class="panel" id="roles">
+        <h2>默认角色</h2>
+        <div class="roles" style="margin-top:16px;">
+          <div class="role"><span class="label">Scheduler / Gatekeeper</span><h3>管流程</h3><p>读取队列，选择任务，汇总证据，决定下一步是继续、修复、阻塞还是 finalize。</p></div>
+          <div class="role"><span class="label">Builder</span><h3>管产出</h3><p>在独立 `worktree` 中执行任务，生成 `verify.json`、交付说明和任务级证据。</p></div>
+          <div class="role"><span class="label">Reviewers</span><h3>管放行</h3><p>基于范围、技术、产品或资产标准做独立判断，不让执行器自己决定“我已经完成”。</p></div>
+        </div>
+      </section>
+
+      <section class="panel" id="flow">
+        <h2>主闭环</h2>
+        <p>这条链路是 `autoIter` 的核心：任务入队、隔离执行、独立评审、自动收口。</p>
+        <div class="flow" style="margin-top:18px;">
+          <div class="step"><span class="label">1</span><h3>new-task</h3><p>创建 `task.yml` 并加入 `queue.yml`。</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="label">2</span><h3>tick</h3><p>调度器选任务，准备独立 `worktree`。</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="label">3</span><h3>builder</h3><p>执行器产出 `verify.json` 和任务级证据。</p></div>
+        </div>
+        <div class="flow" style="margin-top:12px;">
+          <div class="step"><span class="label">4</span><h3>reviews</h3><p>范围、技术、产品或资产评审独立完成。</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="label">5</span><h3>ready_to_finalize</h3><p>所有必需评审通过后进入自动收口条件。</p></div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="label">6</span><h3>done</h3><p>调度器写入 gate 与 arbiter 文件，并把任务移出队列。</p></div>
+        </div>
+      </section>
+
+      <section class="panel" id="states">
+        <h2>默认状态机</h2>
+        <div class="states" style="margin-top:16px;">
+          <div class="state"><code>queued</code><p>任务已进入队列，等待调度。</p></div>
+          <div class="state"><code>running</code><p>执行器上下文已经准备好，正在交付实现或输入包。</p></div>
+          <div class="state"><code>reviewing</code><p>基础证据齐备，独立评审开始读取任务结果。</p></div>
+          <div class="state"><code>fixing</code><p>至少一个必要 review 未通过，必须回修或补证据。</p></div>
+          <div class="state"><code>ready_to_finalize</code><p>任务已达到自动收口条件。</p></div>
+          <div class="state"><code>done / blocked / archived / audit</code><p>完成、阻塞、归档或在无任务时进入持续审计。</p></div>
+        </div>
+      </section>
+
+      <section class="panel" id="template">
+        <h2>模板骨架</h2>
+        <p>模板只把自治控制面植入业务仓库，不要求你改业务目录结构。</p>
+        <div class="tree" style="margin-top:16px;">repo/
+├─ .autoiter/
+│  ├─ config/
+│  │  ├─ system.yml
+│  │  ├─ context.yml
+│  │  ├─ reviews.yml
+│  │  └─ executors.yml
+│  ├─ tasks/
+│  ├─ artifacts/
+│  ├─ runtime/
+│  │  └─ queue.yml
+│  └─ worktrees/
+└─ scripts/
+   └─ autoiter</div>
+      </section>
+
+      <section class="panel" id="executor">
+        <h2>参考执行器策略</h2>
+        <div class="grid" style="margin-top:16px;">
+          <div class="card"><span class="label">mock-local</span><h3>验证闭环</h3><p>本地和 CI 中的默认演练执行器，不调用外部模型，也能把任务推进到评审与自动收口。</p></div>
+          <div class="card"><span class="label">codex</span><h3>参考适配</h3><p>只保留命令与输入包渲染，用来说明外部 Agent CLI 应该如何接入，不把某个工具写死进内核。</p></div>
+          <div class="card"><span class="label">adapter</span><h3>可替换</h3><p>只要遵守 worktree、任务输入和证据输出约定，就可以换成你自己的执行器实现。</p></div>
+        </div>
+      </section>
+
+      <section class="panel footer">
+        <span>仓库：<a href="https://github.com/17627948626-create/autoIter">github.com/17627948626-create/autoIter</a></span>
+        <span>文档入口：<a href="https://github.com/17627948626-create/autoIter/blob/main/docs/README.md">docs/README.md</a></span>
+        <span>README：<a href="https://github.com/17627948626-create/autoIter/blob/main/README.md">README.md</a></span>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

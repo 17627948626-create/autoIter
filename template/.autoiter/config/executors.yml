@@ -1,0 +1,10 @@
+default_executor: mock-local
+executors:
+  mock-local:
+    kind: mock-local
+    description: 本地模拟执行器，用于模板验证与流程演练。
+    command: python -m autoiter.cli mock-runner --task-id {task_id}
+  codex:
+    kind: codex
+    description: Codex 参考执行器，只负责命令与输入包的渲染。
+    command: codex exec --cwd {worktree} --json --input-file {packet}
